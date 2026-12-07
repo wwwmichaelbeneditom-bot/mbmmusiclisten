@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBM MUSIC APP</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#1A0F2E;color:#fff;min-height:100vh}
+header{background:#2A1A4A;padding:15px;text-align:center;position:sticky;top:0;z-index:10}
+header h1{color:#FFD700;font-size:22px;letter-spacing:1px}
+header p{color:#C9A0FF;font-size:12px}
+.container{max-width:480px;margin:0 auto;padding:15px;padding-bottom:90px}
+.card{background:#2A1A4A;border-radius:16px;padding:16px;margin-bottom:15px;border:1px solid #3D2A6A}
+h2{color:#FFD700;font-size:17px;margin-bottom:10px}
+h3{font-size:15px;margin-bottom:6px}
+p,small{color:#ddd;font-size:13px;line-height:1.5}
+input,select{width:100%;padding:13px;border-radius:10px;border:1px solid #555;background:#1A0F2E;color:#fff;margin:8px 0;font-size:15px}
+button{width:100%;padding:13px;border:none;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;margin-top:8px}
+.btn-gold{background:#FFD700;color:#1A0F2E}
+.btn-purple{background:#7B2FFF;color:#fff}
+.btn-green{background:#25D366;color:#fff}
+.btn-outline{background:transparent;border:1px solid #FFD700;color:#FFD700}
+.hidden{display:none}
+.cover{width:100%;height:220px;border-radius:14px;background:linear-gradient(135deg,#7B2FFF,#FFD700);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+.cover h2{color:#fff;font-size:26px;line-height:1.2}
+.cover p{color:#fff}
+.controls{display:flex;gap:8px;margin:12px 0}
+.controls button{flex:1;padding:12px;font-size:18px}
+.progress{height:8px;background:#444;border-radius:10px;overflow:hidden;margin:10px 0}
+#barra{height:100%;width:0%;background:#FFD700;transition:width .3s}
+.track{display:flex;justify-content:space-between;align-items:center;background:#1A0F2E;padding:12px;border-radius:10px;margin-bottom:8px;cursor:pointer;border:1px solid #333}
+.track.active{border-color:#FFD700;background:#3D2A6A}
+.track b{font-size:14px}
+.track span{font-size:12px;color:#C9A0FF}
+.planos{display:flex;gap:10px}
+.plano{flex:1;background:#1A0F2E;border:2px solid #FFD700;border-radius:12px;padding:12px;text-align:center}
+.plano b{color:#FFD700;font-size:18px}
+.admin-badge{background:#FFD700;color:#1A0F2E;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:bold}
+nav{position:fixed;bottom:0;left:0;right:0;background:#2A1A4A;display:flex;padding:10px;gap:8px;max-width:480px;margin:0 auto}
+nav button{flex:1;padding:10px;font-size:12px;background:#1A0F2E;color:#fff}
+nav button.active{background:#FFD700;color:#1A0F2E}
+.center{text-align:center}
+</style>
+</head>
+<body>
+
+<header>
+<h1>MBM MUSIC APP</h1>
+<p>Michael Mambo • Moçambique</p>
+</header>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div id="tela-login" class="card">
+<h2>Bem-vindo ao MBM Music</h2>
+<p>Entra com o teu número de telefone</p>
+<input id="telefone" type="tel" placeholder="+258 84 283 5675" value="+258 ">
+<button class="btn-gold" onclick="entrar()">Entrar</button>
+<p><small>Vais receber um código no WhatsApp ou SMS. Para teste, usa qualquer número.</small></p>
+<p style="margin-top:10px"><small>Admin? <a href="#" style="color:#FFD700" onclick="mostrarAdminLogin()">Entrar no Painel Admin 🔒</a></small></p>
+<div id="admin-login" class="hidden">
+<input id="senha-admin" type="password" placeholder="Senha do Admin">
+<button class="btn-purple" onclick="entrarAdmin()">Entrar no Painel Admin</button>
+<p><small>Senha de teste: <b>mbm123</b> - depois muda para a tua senha real.</small></p>
+</div>
+</div>
+
+<!-- APP PRINCIPAL -->
+<div id="tela-app" class="hidden">
+
+<div class="card center">
+<div class="cover">
+<div>
+<h2 id="titulo-musica">Niswelen'kamah</h2>
+<p id="artista-musica">Michael Mambo</p>
+<p style="margin-top:10px">🎵 MBM MUSIC</p>
+</div>
+</div>
+<p style="margin-top:10px" id="status">A tocar: <b>Niswelen'kamah</b> • <span id="tempo">0:00 / 0:30 - Prévia Grátis</span></p>
+<div class="progress"><div id="barra"></div></div>
+<div class="controls">
+<button class="btn-purple" onclick="anterior()">⏮ Anterior</button>
+<button class="btn-gold" id="btn-play" onclick="togglePlay()">▶️ Play</button>
+<button class="btn-purple" onclick="proxima()">Próxima ⏭</button>
+</div>
+<button class="btn-outline" onclick="pausar()">⏸ Pausa</button>
+<p id="aviso-plano" style="margin-top:10px;color:#FFD700">Ouves 30 segundos grátis. Para ouvir completo, escolhe um plano abaixo.</p>
+<!-- Audio real: substitui os ficheiros mp3 pelos teus -->
+<audio id="audio" preload="metadata"></audio>
+</div>
+
+<div class="card">
+<h2>Lista de Músicas</h2>
+<p>Desliza e escolhe a música que quiseres ouvir</p>
+<div id="lista"></div>
+</div>
+
+<div class="card">
+<h2>Escolhe o Teu Plano</h2>
+<div class="planos">
+<div class="plano" onclick="escolherPlano('30 MT - 14 dias')"><b>30 MT</b><br><small>14 dias</small><br><small>Acesso ilimitado</small></div>
+<div class="plano" onclick="escolherPlano('60 MT - 30 dias')"><b>60 MT</b><br><small>30 dias</small><br><small>Acesso ilimitado</small></div>
+</div>
+<p id="plano-escolhido" style="margin-top:10px;color:#FFD700">Nenhum plano escolhido ainda.</p>
+</div>
+
+<div class="card">
+<h2>Pagamento via:</h2>
+<select id="metodo">
+<option>M-Pesa</option>
+<option>e-Mola</option>
+<option>BIM</option>
+</select>
+<p>1. Faz o pagamento para <b>84 283 5675</b><br>2. Depois clica em Confirmar via WhatsApp<br>3. O Admin confirma e libera o teu acesso.</p>
+<button class="btn-green" onclick="confirmarWhatsApp()">Confirmar via WhatsApp 📲</button>
+<button class="btn-outline" onclick="simularPagamento()">Já paguei - Pedir liberação (Teste)</button>
+<p id="msg-pagamento"></p>
+</div>
+
+<div class="card center">
+<p><small>Sem download. Só ouvir dentro do app.<br>MBM MUSIC APP © 2026 - Michael Mambo</small></p>
+</div>
+
+</div>
+
+<!-- PAINEL ADMIN -->
+<div id="tela-admin" class="hidden">
+<div class="card">
+<h2>Painel Admin <span class="admin-badge">🔒 SÓ TU</span></h2>
+<p>Bem-vindo, Michael Mambo!</p>
+<p>Subscritores ativos: <b id="total-subs">12</b> • Pagamentos este mês: <b>720 MT</b></p>
+</div>
+<div class="card">
+<h2>Minhas Músicas</h2>
+<div id="lista-admin"></div>
+</div>
+<div class="card">
+<h2>Adicionar Música</h2>
+<input id="nova-musica" placeholder="Nome da música ex: Nova Música">
+<input id="novo-link" placeholder="Link do ficheiro MP3 (URL)">
+<button class="btn-gold" onclick="adicionarMusica()">Adicionar Música +</button>
+<p><small>Depois de adicionar, aparece logo na Lista de Músicas para todos.</small></p>
+</div>
+<div class="card">
+<h2>Meus Subscritores</h2>
+<p>• 84 283 5675 - 60 MT - 30 dias - Ativo<br>• 82 123 4567 - 30 MT - 14 dias - Ativo<br>• 84 999 8888 - 30 MT - 14 dias - Expirado</p>
+<button class="btn-purple" onclick="alert('Aqui vais ver a lista real quando ligares a base de dados.')">Ver Todos os Subscritores</button>
+</div>
+<div class="card">
+<h2>Gerir Planos</h2>
+<p>30 MT = 14 dias<br>60 MT = 30 dias</p>
+<button class="btn-outline" onclick="sairAdmin()">Sair do Painel Admin</button>
+</div>
+</div>
+
+</div>
+
+<nav id="nav" class="hidden">
+<button class="active" onclick="mostrar('app')">🎵 Músicas</button>
+<button onclick="mostrar('admin')" id="btn-nav-admin">🔒 Admin</button>
+<button onclick="sair()">Sair</button>
+</nav>
+
+<script>
+// ===== DADOS DAS MÚSICAS - MUDA AQUI OS TEUS LINKS MP3 =====
+let musicas = [
+  {titulo:"Niswelen'kamah", artista:"Michael Mambo", url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"},
+  {titulo:"Niswelen'kamah (Parte 2)", artista:"Michael Mambo", url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"},
+  {titulo:"Música Nova 1", artista:"Michael Mambo", url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"},
+  {titulo:"Música Nova 2", artista:"Michael Mambo", url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3"},
+  {titulo:"Música Nova 3", artista:"Michael Mambo", url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3"},
+];
+let indice = 0;
+let plano = "";
+let temAcesso = false;
+let audio = document.getElementById('audio');
+let intervalo;
+
+function entrar(){
+  let tel = document.getElementById('telefone').value;
+  if(tel.length < 9){ alert('Escreve o teu número completo, ex: +258 84 283 5675'); return; }
+  localStorage.setItem('mbm_tel', tel);
+  document.getElementById('tela-login').classList.add('hidden');
+  document.getElementById('tela-app').classList.remove('hidden');
+  document.getElementById('nav').classList.remove('hidden');
+  renderLista();
+  carregarMusica(0);
+}
+function mostrarAdminLogin(){ document.getElementById('admin-login').classList.remove('hidden'); }
+function entrarAdmin(){
+  let s = document.getElementById('senha-admin').value;
+  if(s === 'mbm123'){
+    document.getElementById('tela-login').classList.add('hidden');
+    document.getElementById('tela-app').classList.add('hidden');
+    document.getElementById('tela-admin').classList.remove('hidden');
+    document.getElementById('nav').classList.remove('hidden');
+    renderAdmin();
+  } else { alert('Senha errada!'); }
+}
+function sairAdmin(){
+  document.getElementById('tela-admin').classList.add('hidden');
+  document.getElementById('tela-app').classList.remove('hidden');
+}
+function sair(){ location.reload(); }
+function mostrar(t){
+  if(t==='app'){ document.getElementById('tela-admin').classList.add('hidden'); document.getElementById('tela-app').classList.remove('hidden'); }
+  if(t==='admin'){ let s = prompt('Senha do Admin:'); if(s==='mbm123'){ document.getElementById('tela-app').classList.add('hidden'); document.getElementById('tela-admin').classList.remove('hidden'); renderAdmin(); } else alert('Senha errada!'); }
+}
+function renderLista(){
+  let html = "";
+  musicas.forEach((m,i)=>{
+    html += `<div class="track ${i===indice?'active':''}" onclick="escolher(${i})"><div><b>${m.titulo}</b><br><span>${m.artista}</span></div><span>▶️</span></div>`;
+  });
+  document.getElementById('lista').innerHTML = html;
+}
+function renderAdmin(){
+  let html = "";
+  musicas.forEach((m,i)=>{ html += `<p>• ${m.titulo} - ${m.artista}</p>`; });
+  document.getElementById('lista-admin').innerHTML = html;
+}
+function carregarMusica(i){
+  indice = i;
+  audio.src = musicas[i].url;
+  document.getElementById('titulo-musica').innerText = musicas[i].titulo;
+  document.getElementById('artista-musica').innerText = musicas[i].artista;
+  document.getElementById('status').innerHTML = `A tocar: <b>${musicas[i].titulo}</b> • <span id="tempo">0:00 / 0:30 - Prévia Grátis</span>`;
+  document.getElementById('barra').style.width = '0%';
+  renderLista();
+}
+function escolher(i){ carregarMusica(i); play(); }
+function play(){
+  if(!temAcesso){
+    // Prévia de 30 segundos
+    audio.currentTime = 0;
+    audio.play();
+    document.getElementById('btn-play').innerText = '⏸ Pausa';
+    clearInterval(intervalo);
+    intervalo = setInterval(()=>{
+      let t = audio.currentTime;
+      document.getElementById('barra').style.width = Math.min(t/30*100,100)+'%';
+      let tempoEl = document.getElementById('tempo');
+      if(tempoEl) tempoEl.innerText = `0:${Math.floor(t).toString().padStart(2,'0')} / 0:30 - Prévia Grátis`;
+      if(t >= 30){ audio.pause(); clearInterval(intervalo); alert('Prévia de 30 segundos terminou! Escolhe um plano para ouvir completo.'); document.getElementById('btn-play').innerText='▶️ Play'; }
+    },500);
+  } else {
+    audio.play();
+    document.getElementById('btn-play').innerText = '⏸ Pausa';
+    clearInterval(intervalo);
+    intervalo = setInterval(()=>{
+      let t = audio.currentTime, d = audio.duration || 200;
+      document.getElementById('barra').style.width = (t/d*100)+'%';
+      let tempoEl = document.getElementById('tempo');
+      if(tempoEl) tempoEl.innerText = `Acesso Total - ${Math.floor(t/60)}:${Math.floor(t%60).toString().padStart(2,'0')}`;
+    },500);
+  }
+}
+function togglePlay(){
+  if(audio.paused){ play(); } else { pausar(); }
+}
+function pausar(){ audio.pause(); clearInterval(intervalo); document.getElementById('btn-play').innerText='▶️ Play'; }
+function proxima(){ let n = (indice+1)%musicas.length; carregarMusica(n); play(); }
+function anterior(){ let n = (indice-1+musicas.length)%musicas.length; carregarMusica(n); play(); }
+function escolherPlano(p){ plano = p; document.getElementById('plano-escolhido').innerText = 'Plano escolhido: '+p; }
+function confirmarWhatsApp(){
+  if(!plano){ alert('Primeiro escolhe um plano: 30 MT ou 60 MT'); return; }
+  let metodo = document.getElementById('metodo').value;
+  let msg = encodeURIComponent(`Olá MBM MUSIC! Quero confirmar pagamento.\nPlano: ${plano}\nMétodo: ${metodo}\nMeu número: ${document.getElementById('telefone').value}`);
+  window.open(`https://wa.me/258842835675?text=${msg}`, '_blank');
+  document.getElementById('msg-pagamento').innerText = 'Abrimos o WhatsApp para 84 283 5675. Envia a mensagem!';
+}
+function simularPagamento(){
+  temAcesso = true;
+  document.getElementById('aviso-plano').innerText = '✅ Acesso liberado! Agora podes ouvir músicas completas.';
+  document.getElementById('aviso-plano').style.color = '#25D366';
+  alert('Acesso liberado para teste! Na versão real, tu confirmas no WhatsApp e liberas.');
+  play();
+}
+function adicionarMusica(){
+  let nome = document.getElementById('nova-musica').value;
+  let link = document.getElementById('novo-link').value;
+  if(!nome || !link){ alert('Escreve o nome e o link MP3'); return; }
+  musicas.push({titulo:nome, artista:"Michael Mambo", url:link});
+  renderLista(); renderAdmin();
+  alert('Música adicionada! Já aparece na lista.');
+}
+audio.onended = ()=>{ proxima(); };
+</script>
+</body>
+</html>
